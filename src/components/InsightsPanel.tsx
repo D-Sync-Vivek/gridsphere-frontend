@@ -17,7 +17,10 @@ export default function InsightsPanel({ deviceId }: { deviceId: number }) {
 
   const { derivedMetrics, advisories } = insights;
   const hasAnyDerived =
-    derivedMetrics.dewPointC !== null || derivedMetrics.heatIndexC !== null || derivedMetrics.vpdKPa !== null;
+    derivedMetrics.dewPointC !== null ||
+    derivedMetrics.heatIndexC !== null ||
+    derivedMetrics.vpdKPa !== null ||
+    derivedMetrics.et0MmPerDay !== null;
 
   return (
     <div className="panel" style={{ marginBottom: 20 }}>
@@ -54,6 +57,26 @@ export default function InsightsPanel({ deviceId }: { deviceId: number }) {
                 <div>
                   <span className="readout-value">{derivedMetrics.vpdKPa}</span>
                   <span className="readout-unit">kPa</span>
+                </div>
+              </div>
+            )}
+            {derivedMetrics.et0MmPerDay !== null && (
+              <div className="readout-tile" style={{ cursor: "default" }}>
+                <div className="readout-label">
+                  Evapotranspiration
+                  <br />
+                  {derivedMetrics.et0Source === "forecast" && (
+                    <span
+                      title="Not enough station data yet today - estimated from the forecast's daily min/max temperature instead."
+                      style={{fontSize: 10, fontWeight: 700, color: "var(--ink-dim)", textTransform: "uppercase" }}
+                    >
+                      (forecast est.)
+                    </span>
+                  )}
+                </div>
+                <div>
+                  <span className="readout-value">{derivedMetrics.et0MmPerDay}</span>
+                  <span className="readout-unit">mm/day</span>
                 </div>
               </div>
             )}

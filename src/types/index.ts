@@ -34,7 +34,29 @@ export interface Device {
   isSolarCharging?: boolean | null;
   signalStrengthDbm?: number | null;
   firmwareVersion?: string | null;
+  cropId?: number | null;
   createdAt: string;
+}
+
+export interface Crop {
+  id: number;
+  name: string;
+  code: string;
+}
+
+export interface AiRisk {
+  name: string;
+  level: "low" | "medium" | "high";
+  reason: string;
+}
+
+export interface AiAdvisory {
+  summary: string;
+  precautions: string[];
+  risks: AiRisk[];
+  cropName: string;
+  generatedAt: string;
+  fromCache: boolean;
 }
 
 export interface ForecastResult {
@@ -56,6 +78,8 @@ export interface DerivedMetrics {
   dewPointC: number | null;
   heatIndexC: number | null;
   vpdKPa: number | null;
+  et0MmPerDay: number | null;
+  et0Source: "station" | "forecast" | null;
 }
 
 export interface Advisory {
@@ -108,4 +132,27 @@ export interface SubscriptionPlan {
   maxDevices?: number | null;
   maxSensorsPerDevice?: number | null;
   dataRetentionDays?: number | null;
+}
+
+export interface WindAnalytics {
+  averageSpeedMs: number | null;
+  maxGustMs: number | null;
+  dominantDirection: string | null;
+  windRose: { direction: string; count: number; avgSpeedMs: number }[];
+}
+
+export interface RainAnalytics {
+  todayMm: number | null;
+  weeklyMm: number | null;
+  monthlyMm: number | null;
+  maxIntensityMmPerHour: number | null;
+  rainDurationHours: number | null;
+  cumulativeSeries: { date: string; mm: number }[];
+}
+
+export interface ChatMessage {
+  id: number;
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string;
 }

@@ -2,13 +2,27 @@ import { useEffect, useMemo, useState } from "react";
 import { useDevices } from "../context/DeviceContext";
 import { listDeviceSensors, getRecentReadings } from "../api/sensors";
 import { DeviceSensor, SensorReading } from "../types";
-import { getMetricMeta } from "../utils/metrics";
+import { getMetricMeta, formatMetricValue } from "../utils/metrics";
 import { Link } from "react-router-dom";
 import InsightsPanel from "../components/InsightsPanel";
 import ForecastPanel from "../components/ForecastPanel";
+import CropSelector from "../components/CropSelector";
+import AdvisoryPanel from "../components/AdvisoryPanel";
+import WindRainAnalytics from "../components/WindRainAnalytics";
+import ChatAssistant from "../components/ChatAssistant";
+
+type Tab = "conditions" | "advisory" | "insights" | "forecast";
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: "conditions", label: "Conditions" },
+  { key: "advisory", label: "Advisory" },
+  { key: "insights", label: "Insights" },
+  { key: "forecast", label: "Forecast" },
+];
 
 export default function Home() {
   const { selectedDevice, isLoading: devicesLoading, error: devicesError } = useDevices();
+  const [tab, setTab] = useState<Tab>("conditions");
   const [sensors, setSensors] = useState<DeviceSensor[]>([]);
   const [readings, setReadings] = useState<SensorReading[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +49,12 @@ export default function Home() {
     return map;
   }, [readings]);
 
-  const isOffline = selectedDevice ? selectedDevice.status !== "active" : false;
+  // "inactive" (never connected) and "offline" (stopped reporting) both
+  // just mean "not currently active" for the banner, but get slightly
+  // different copy so a brand-new device doesn't look like it "broke".
+  const isNeverConnected = selectedDevice ? selectedDevice.status === "inactive" : false;
+  const isOffline = selectedDevice ? selectedDevice.status === "offline" : false;
+  const isActive = selectedDevice ? selectedDevice.status === "active" : false;
 
   if (devicesLoading) {
     return <div className="loading-text">Loading console…</div>;
@@ -72,7 +91,20 @@ export default function Home() {
           <div>⚠️</div>
           <div>
             <strong>Device Offline</strong>
-            <p>Data is stale. Please contact the Grid Sphere service team.</p>
+            <p>
+              No signal for over {selectedDevice.frequency * 2} minutes (2× its {selectedDevice.frequency}-min reporting
+              frequency). Data below is stale.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {isNeverConnected && (
+        <div className="offline-banner" style={{ background: "#F4F6F5", borderColor: "var(--hairline)", color: "var(--ink-dim)" }}>
+          <div>ℹ️</div>
+          <div>
+            <strong style={{ color: "var(--ink)" }}>Not yet connected</strong>
+            <p>This device hasn't sent any data yet. It'll show as Online once the first reading arrives.</p>
           </div>
         </div>
       )}
@@ -89,8 +121,8 @@ export default function Home() {
             </div>
             <div>
               <div className="info-item-label">Status</div>
-              <div className={`info-item-value ${isOffline ? "status-bad" : "status-ok"}`}>
-                {isOffline ? "Offline" : "Online"}
+              <div className={`info-item-value ${isActive ? "status-ok" : isOffline ? "status-bad" : ""}`}>
+                {isActive ? "Online" : isOffline ? "Offline" : "Not yet connected"}
               </div>
             </div>
             <div>
@@ -102,6 +134,10 @@ export default function Home() {
               <div className="info-item-value">
                 {selectedDevice.lastSeenAt ? new Date(selectedDevice.lastSeenAt).toLocaleString() : "Never"}
               </div>
+            </div>
+            <div>
+              <div className="info-item-label">Reporting Frequency</div>
+              <div className="info-item-value">Every {selectedDevice.frequency} min</div>
             </div>
             {selectedDevice.batteryLevel != null && (
               <div>
@@ -129,50 +165,89 @@ export default function Home() {
 
       {error && <div className="error-banner">{error}</div>}
 
-      <ForecastPanel deviceId={selectedDevice.id} hasLocation={selectedDevice.latitude != null && selectedDevice.longitude != null} />
+      <div className="tab-row">
+        {TABS.map((t) => (
+          <button key={t.key} className={`tab-btn ${tab === t.key ? "active" : ""}`} onClick={() => setTab(t.key)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
 
-      <InsightsPanel deviceId={selectedDevice.id} />
+      {tab === "conditions" && (
+        <>
+          {sensors.length === 0 && (
+            <p className="muted">
+              No sensors installed on this device yet.{" "}
+              <Link to={`/devices/${selectedDevice.id}`} style={{ color: "var(--brand-green)", fontWeight: 600 }}>
+                Install one
+              </Link>
+              .
+            </p>
+          )}
 
-      <p className="page-eyebrow" style={{ marginTop: 8 }}>
-        Live Readings
-      </p>
-      <h1 className="page-title" style={{ marginBottom: 16 }}>
-        Field Conditions
-      </h1>
+          <div className="readout-grid" style={{ paddingBottom: 32 }}>
+            {sensors
+              .filter((s) => s.isActive)
+              .map((sensor) => {
+                const reading = latestBySensor.get(sensor.id);
+                const meta = getMetricMeta(sensor.sensorLabel);
+                return (
+                  <Link
+                    to={`/devices/${selectedDevice.id}/sensors/${sensor.id}/history`}
+                    className="readout-tile"
+                    key={sensor.id}
+                    style={{ textDecoration: "none", color: "inherit", display: "block" }}
+                  >
+                    <div className="readout-icon">{meta.icon}</div>
+                    <div className="readout-label">{meta.name}</div>
+                    <div>
+                      {reading ? (
+                        meta.format ? (
+                          <span className="readout-value" style={{ fontSize: 20 }}>
+                            {formatMetricValue(sensor.sensorLabel, reading.value)}
+                          </span>
+                        ) : (
+                          <>
+                            <span className="readout-value">{reading.value.toFixed(1)}</span>
+                            <span className="readout-unit">{meta.unit}</span>
+                          </>
+                        )
+                      ) : (
+                        <span className="readout-value">—</span>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
+          </div>
 
-      {sensors.length === 0 && (
-        <p className="muted">
-          No sensors installed on this device yet.{" "}
-          <Link to={`/devices/${selectedDevice.id}`} style={{ color: "var(--brand-green)", fontWeight: 600 }}>
-            Install one
-          </Link>
-          .
-        </p>
+          <WindRainAnalytics deviceId={selectedDevice.id} />
+        </>
       )}
 
-      <div className="readout-grid">
-        {sensors
-          .filter((s) => s.isActive)
-          .map((sensor) => {
-            const reading = latestBySensor.get(sensor.id);
-            const meta = getMetricMeta(sensor.sensorLabel);
-            return (
-              <Link
-                to={`/devices/${selectedDevice.id}/sensors/${sensor.id}/history`}
-                className="readout-tile"
-                key={sensor.id}
-                style={{ textDecoration: "none", color: "inherit", display: "block" }}
-              >
-                <div className="readout-icon">{meta.icon}</div>
-                <div className="readout-label">{meta.name}</div>
-                <div>
-                  <span className="readout-value">{reading ? reading.value.toFixed(1) : "—"}</span>
-                  <span className="readout-unit">{meta.unit}</span>
-                </div>
-              </Link>
-            );
-          })}
-      </div>
+      {tab === "advisory" && (
+        <div style={{ paddingBottom: 32 }}>
+          <CropSelector device={selectedDevice} />
+          <AdvisoryPanel deviceId={selectedDevice.id} hasCrop={selectedDevice.cropId != null} />
+        </div>
+      )}
+
+      {tab === "insights" && (
+        <div style={{ paddingBottom: 32 }}>
+          <InsightsPanel deviceId={selectedDevice.id} />
+        </div>
+      )}
+
+      {tab === "forecast" && (
+        <div style={{ paddingBottom: 32 }}>
+          <ForecastPanel
+            deviceId={selectedDevice.id}
+            hasLocation={selectedDevice.latitude != null && selectedDevice.longitude != null}
+          />
+        </div>
+      )}
+
+      <ChatAssistant deviceId={selectedDevice.id} />
     </div>
   );
 }

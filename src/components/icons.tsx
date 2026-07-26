@@ -65,3 +65,38 @@ export const GaugeIcon = ({ size = 18 }: IconProps) => (
     <path d="M12 15l4-5" strokeLinecap="round" />
   </svg>
 );
+
+export const CompassIcon = ({ size = 18 }: IconProps) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M14.8 9.2 13 13l-3.8 1.8L11 11l3.8-1.8Z" strokeLinejoin="round" />
+  </svg>
+);
+
+export const LeafIcon = ({ size = 18 }: IconProps) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M6 20C6 11 12 4 20 4c0 8-7 14-16 14Z" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M6 20c2-4 5-7 9-9" strokeLinecap="round" />
+  </svg>
+);
+
+export const CloudIcon = ({ size = 18 }: IconProps) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2">
+    <path
+      d="M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7.1 9.5 4 4 0 0 0 7 18Z"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const RainIcon = ({ size = 18 }: IconProps) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2">
+    <path
+      d="M7 15h9a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.6 6.5 4 4 0 0 0 7 15Z"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d="M9 18v2M13 18v2M17 18v2" strokeLinecap="round" />
+  </svg>
+);
