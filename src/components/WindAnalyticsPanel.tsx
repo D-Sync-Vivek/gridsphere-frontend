@@ -22,8 +22,11 @@ export default function WindAnalyticsPanel({ deviceId }: { deviceId: number }) {
       .finally(() => setIsLoading(false));
   }, [deviceId, range]);
 
-  const maxCount = data ? Math.max(1, ...data.rose.map((r) => r.count)) : 1;
-  const hasAnyData = data && (data.sampleCount.speed > 0 || data.sampleCount.direction > 0);
+  // SAFETY CHECK: ensure data.rose exists before trying to map over it
+  const maxCount = data && data.rose ? Math.max(1, ...data.rose.map((r) => r.count)) : 1;
+  
+  // SAFETY CHECK: ensure data.sampleCount exists before checking speed/direction
+  const hasAnyData = data && data.rose && data.sampleCount && (data.sampleCount.speed > 0 || data.sampleCount.direction > 0);
 
   return (
     <div className="panel" style={{ marginBottom: 20 }}>
@@ -84,11 +87,12 @@ export default function WindAnalyticsPanel({ deviceId }: { deviceId: number }) {
               </div>
             </div>
 
-            {data!.sampleCount.direction > 0 && (
+            {/* SAFETY CHECK: double-check data.rose and data.sampleCount.direction before rendering chart */}
+            {data && data.rose && data.sampleCount && data.sampleCount.direction > 0 && (
               <>
                 <p className="section-title">Wind Rose</p>
                 <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 140 }}>
-                  {data!.rose.map((sector) => (
+                  {data.rose.map((sector) => (
                     <div key={sector.direction} style={{ flex: 1, textAlign: "center" }}>
                       <div
                         style={{

@@ -21,10 +21,10 @@ export default function RainAnalyticsPanel({ deviceId }: { deviceId: number }) {
       .catch((err) => setError(err?.response?.data?.detail || "Could not load rain analysis"));
   }, [deviceId, range]);
 
-  const chartData = data?.dailyTotals.map((d) => ({
+  const chartData = data?.dailyTotals?.map((d) => ({
     date: new Date(d.date).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
     mm: d.totalMm,
-  }));
+  })) ?? [];
 
   return (
     <div className="panel" style={{ marginBottom: 20 }}>
@@ -91,7 +91,7 @@ export default function RainAnalyticsPanel({ deviceId }: { deviceId: number }) {
               </div>
             </div>
 
-            {chartData && chartData.length > 0 ? (
+            {chartData.length > 0 ? (
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={chartData}>
                   <CartesianGrid stroke="var(--hairline)" strokeDasharray="3 3" />
