@@ -1,3 +1,4 @@
+// src/components/AddSensorModal.tsx
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { installDeviceSensor } from "../api/sensors";
 import { SensorType } from "../types";
@@ -39,13 +40,28 @@ export default function AddSensorModal({ deviceId, sensorTypes, installedSensorT
     setError(null);
     setIsSubmitting(true);
     try {
+      // Get the selected type to compute the label
+      const type = availableTypes.find((t) => t.id === sensorTypeId);
+      if (!type) throw new Error("Sensor type not found");
+
+      const label = slugify(type.name); // e.g. "wind_speed"
+
       await installDeviceSensor({
         device_id: deviceId,
         sensor_type_id: sensorTypeId,
+        sensor_label: label,   // required
+        // hardware_port, calibration_offset, calibration_scale are optional
       });
       onCreated();
     } catch (err: any) {
-      setError(err?.response?.data?.detail || "Could not install sensor");
+      // 🛑 FIX: Safely handle both string errors AND Zod validation arrays
+      const detail = err?.response?.data?.detail;
+      if (Array.isArray(detail)) {
+        // Format Zod validation errors into a readable string
+        setError(detail.map((e: any) => e.message || "Invalid field").join(", "));
+      } else {
+        setError(detail || "Could not install sensor");
+      }
     } finally {
       setIsSubmitting(false);
     }

@@ -14,6 +14,7 @@ export async function listDeviceSensors(deviceId: number): Promise<DeviceSensor[
 export interface DeviceSensorCreatePayload {
   device_id: number;
   sensor_type_id: number;
+  sensor_label: string;          
   hardware_port?: string;
   calibration_offset?: number;
   calibration_scale?: number;

@@ -17,7 +17,7 @@ import AddSensorModal from "../components/AddSensorModal";
 import {
   adminGetDevice,
   adminUpdateDevice,
-  adminListDeviceAssignments,
+  // adminListDeviceAssignments,
   adminAssignDevice,
   adminUnassignDevice,
   DeviceAssignment,

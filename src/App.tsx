@@ -14,6 +14,8 @@ import Profile from "./pages/Profile";
 import Plans from "./pages/Plans";
 import Unauthorized from "./pages/Unauthorized";
 import AdminUsers from "./pages/AdminUsers";
+import AdminDevices from "./pages/AdminDevices";
+import AdminOverview from "./pages/AdminOverview";
 
 export default function App() {
   return (
@@ -40,6 +42,8 @@ export default function App() {
                 <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
                   <Route path="/devices" element={<Dashboard />} />
                   <Route path="/devices/:deviceId" element={<DeviceDetail />} />
+                  <Route path="/admin" element={<AdminOverview />} />
+                  <Route path="/admin/devices" element={<AdminDevices />} />
                   <Route path="/admin/users" element={<AdminUsers />} />
                 </Route>
               </Routes>

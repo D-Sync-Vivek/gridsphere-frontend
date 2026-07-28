@@ -1,5 +1,5 @@
 import { apiClient } from "./client";
-import { Device, User, DeviceSensor, SensorReading } from "../types";
+import { Device, User } from "../types";
 
 // ===== STATS =====
 export interface SystemStats {
@@ -45,6 +45,9 @@ export async function adminCreateDevice(payload: AdminDeviceCreatePayload): Prom
   return data.data;
 }
 
+// Returns full device detail INCLUDING its user assignments (`.users`).
+// There is no separate "/admin/devices/:id/assignments" endpoint on the
+// backend - use this instead of calling one.
 export async function adminGetDevice(deviceId: number): Promise<any> {
   const { data } = await apiClient.get(`/admin/devices/${deviceId}`);
   return data.data;
@@ -75,11 +78,6 @@ export async function adminAssignDevice(deviceId: number, userId: number, role: 
 
 export async function adminUnassignDevice(deviceId: number, userId: number): Promise<void> {
   await apiClient.delete(`/admin/devices/${deviceId}/assign`, { data: { user_id: userId } });
-}
-
-export async function adminListDeviceAssignments(deviceId: number): Promise<DeviceAssignment[]> {
-  const { data } = await apiClient.get(`/admin/devices/${deviceId}/assignments`);
-  return data.data;
 }
 
 // ===== USER MANAGEMENT =====

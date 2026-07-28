@@ -147,12 +147,10 @@ export interface WindRoseSector {
 }
 
 export interface WindAnalytics {
-  avgSpeedMs: number | null;
-  maxSpeedMs: number | null;
-  dominantDirectionDeg: number | null;
-  dominantDirectionCompass: string | null;
-  rose: WindRoseSector[];
-  sampleCount: { speed: number; direction: number };
+  averageSpeedMs: number | null;
+  maxGustMs: number | null;
+  dominantDirection: string | null; 
+  windRose: { direction: string; count: number; avgSpeedMs: number }[];
 }
 
 export interface RainDailyTotal {
@@ -161,12 +159,10 @@ export interface RainDailyTotal {
 }
 
 export interface RainAnalytics {
-  todayTotalMm: number | null;
-  weekTotalMm: number | null;
-  monthTotalMm: number | null;
-  maxSingleReadingMm: number | null;
-  dailyTotals: RainDailyTotal[];
-  sampleCount: number;
+  todayMm: number | null;
+  weeklyMm: number | null;
+  monthlyMm: number | null;
+  maxIntensityMmPerHour: number | null;
+  rainDurationHours: number | null;
+  cumulativeSeries: { date: string; mm: number }[];
 }
-
-
