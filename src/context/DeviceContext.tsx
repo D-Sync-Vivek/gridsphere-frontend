@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { listDevices } from "../api/devices";
+import { adminListDevices } from "../api/admin";
 import { Device } from "../types";
 import { useAuth } from "./AuthContext";
 
@@ -15,7 +16,7 @@ interface DeviceContextValue {
 const DeviceContext = createContext<DeviceContextValue | undefined>(undefined);
 
 export function DeviceProvider({ children }: { children: React.ReactNode }) {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const [devices, setDevices] = useState<Device[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(() => {
     const stored = localStorage.getItem("gridsphere_selected_device");
@@ -29,7 +30,12 @@ export function DeviceProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(true);
     setError(null);
     try {
-      const list = await listDevices();
+      let list: Device[];
+      if (user?.role === "admin") {
+        list = await adminListDevices(); // returns admin device response, but we can cast to Device[]
+      } else {
+        list = await listDevices();
+      }
       setDevices(list);
       if (list.length > 0 && !list.some((d) => d.id === selectedId)) {
         setSelectedId(list[0].id);
@@ -41,7 +47,7 @@ export function DeviceProvider({ children }: { children: React.ReactNode }) {
       setIsLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
+  }, [token, user]);
 
   useEffect(() => {
     refresh();

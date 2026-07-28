@@ -79,7 +79,6 @@ export interface DerivedMetrics {
   heatIndexC: number | null;
   vpdKPa: number | null;
   et0MmPerDay: number | null;
-  et0Source: "station" | "forecast" | null;
 }
 
 export interface Advisory {
@@ -134,25 +133,40 @@ export interface SubscriptionPlan {
   dataRetentionDays?: number | null;
 }
 
-export interface WindAnalytics {
-  averageSpeedMs: number | null;
-  maxGustMs: number | null;
-  dominantDirection: string | null;
-  windRose: { direction: string; count: number; avgSpeedMs: number }[];
-}
-
-export interface RainAnalytics {
-  todayMm: number | null;
-  weeklyMm: number | null;
-  monthlyMm: number | null;
-  maxIntensityMmPerHour: number | null;
-  rainDurationHours: number | null;
-  cumulativeSeries: { date: string; mm: number }[];
-}
-
 export interface ChatMessage {
   id: number;
   role: "user" | "assistant";
   content: string;
   createdAt: string;
 }
+
+export interface WindRoseSector {
+  direction: string;
+  centerDeg: number;
+  count: number;
+}
+
+export interface WindAnalytics {
+  avgSpeedMs: number | null;
+  maxSpeedMs: number | null;
+  dominantDirectionDeg: number | null;
+  dominantDirectionCompass: string | null;
+  rose: WindRoseSector[];
+  sampleCount: { speed: number; direction: number };
+}
+
+export interface RainDailyTotal {
+  date: string;
+  totalMm: number;
+}
+
+export interface RainAnalytics {
+  todayTotalMm: number | null;
+  weekTotalMm: number | null;
+  monthTotalMm: number | null;
+  maxSingleReadingMm: number | null;
+  dailyTotals: RainDailyTotal[];
+  sampleCount: number;
+}
+
+

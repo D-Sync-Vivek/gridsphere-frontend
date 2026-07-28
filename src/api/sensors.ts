@@ -14,7 +14,6 @@ export async function listDeviceSensors(deviceId: number): Promise<DeviceSensor[
 export interface DeviceSensorCreatePayload {
   device_id: number;
   sensor_type_id: number;
-  sensor_label: string;
   hardware_port?: string;
   calibration_offset?: number;
   calibration_scale?: number;
@@ -27,7 +26,7 @@ export async function installDeviceSensor(payload: DeviceSensorCreatePayload): P
 
 export async function updateDeviceSensor(
   deviceSensorId: number,
-  payload: Partial<{ sensor_label: string; hardware_port: string; calibration_offset: number; calibration_scale: number; is_active: boolean }>
+  payload: Partial<{ hardware_port: string; calibration_offset: number; calibration_scale: number; is_active: boolean }>
 ): Promise<DeviceSensor> {
   const { data } = await apiClient.patch(`/sensors/device/sensor/${deviceSensorId}`, payload);
   return data.data;
@@ -37,3 +36,5 @@ export async function getRecentReadings(deviceId: number, limit = 50) {
   const { data } = await apiClient.get(`/readings/${deviceId}/history`, { params: { limit } });
   return data.data;
 }
+
+
